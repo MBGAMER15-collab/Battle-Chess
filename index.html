@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#141a24">
+<meta name="theme-color" content="#cdeaff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Battle Chess">
 <link rel="manifest" href="manifest.json">
@@ -14,7 +14,7 @@
 <style>
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0}#online{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}#code{width:8em;text-transform:uppercase;background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:8px;font-size:16px;border-radius:4px}#room{color:var(--gold)}
 /* layout: board left, roster and log right; duel takes over the screen. One dark arena look. */
-:root{--bg:#141a24;--panel:#1e2736;--line:#34425a;--fg:#e9eef7;--dim:#93a1ba;--gold:#ffc233;--red:#ff5d5d;--p1:#f3ead8;--p2:#2a2f3c;--sqL:#7f93ad;--sqD:#455775;color-scheme:dark;--disp:"Chakra Petch",system-ui,sans-serif}
+:root{--bg:#cdeaff;--panel:#ffffff;--line:#7fb2dd;--fg:#14263d;--dim:#3f5675;--gold:#b45a00;--red:#ff5d5d;--p1:#f3ead8;--p2:#2a2f3c;--sqL:#7f93ad;--sqD:#455775;color-scheme:light;--disp:"Chakra Petch",system-ui,sans-serif}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
 h1,h2,button,select,#status{font-family:var(--disp)}
 h1{margin:0;font-size:28px;color:var(--gold)}h2{font-size:15px;margin:0 0 8px}
@@ -44,6 +44,30 @@ aside{display:flex;flex-direction:column;gap:12px}
 .pad button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:44px;height:44px;padding:0}
 .dpad{display:grid;grid-template-columns:repeat(3,44px);gap:2px}
 .pad .act{width:58px;height:58px;border-radius:50%;font-weight:700}
+/* start screen shows the menu; playing shows only the game */
+body:not(.playing) #game{display:none}
+body:not(.playing) main{grid-template-columns:minmax(0,1fr)}
+#bar{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%}
+#bar #status{margin:0;font-size:16px;text-align:center}
+body.playing{padding:0;overflow:hidden}
+body.playing header,body.playing aside,body.playing #online,body.playing #installhelp{display:none}
+body.playing .wrap{max-width:none}body.playing main{display:block}
+body.playing #game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--bg);padding:max(4px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px))}
+body.playing #board{width:min(100vw - 8px,(100vh - 60px)*800/760);width:min(100vw - 8px,(100dvh - 60px)*800/760);border:0}
+#duel{padding:0;display:block;overflow:hidden}
+#arena{position:absolute;inset:0;width:100%;height:100%;max-width:none;min-width:0;aspect-ratio:auto;border:0}
+#vs,#help{display:none}
+#pads{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:auto;pointer-events:none;align-items:flex-end}
+#pads .pad{pointer-events:none;align-items:flex-end}#pads .stick,#pads .act{pointer-events:auto}
+#pads .pad .act{width:70px;height:70px;background:#1e2736cc}
+#pads .stick{width:124px;height:124px;background:#1e273699}
+#pads .pad:not(.solo){width:50%;justify-content:space-between;padding:0 6px}
+#sens{position:absolute;left:50%;transform:translateX(-50%);bottom:2px;flex-wrap:nowrap;font-size:11px;white-space:nowrap;opacity:.8}
+#sens input{width:80px}
+@media(orientation:portrait){#sens{bottom:auto;top:64px}}
+#sens{color:#fff;background:#0007;border-radius:20px;padding:2px 10px;opacity:1}
+#pads .pad .act{background:#1e5fa8cc;color:#fff;border-color:#fff}#pads .stick{background:#ffffff77;border-color:#fff}
+#board{background:#bfe3ff}#arena{background:#8fd0ff}#duel{background:#8fd0ff}
 </style>
 </head>
 <body>
@@ -54,6 +78,7 @@ aside{display:flex;flex-direction:column;gap:12px}
   <select id="mode" aria-label="Opponent"><option value="cpu">Vs computer</option><option value="2p">2 players, same device</option><option value="online">Online with a friend</option></select>
   <select id="diff" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select>
   <select id="gfx" aria-label="Graphics"><option value="fast">Fast graphics</option><option value="high">High graphics</option></select>
+  <button id="play" style="background:#4ecb71;color:#0b1410;font-weight:700;font-size:20px;padding:12px 40px">▶ PLAY</button>
   <button id="new">New game</button>
   <button id="install" style="background:#ffc233;color:#141a24;font-weight:700">Install game</button>
  </div>
@@ -67,7 +92,7 @@ aside{display:flex;flex-direction:column;gap:12px}
  <span id="room" aria-live="polite">Create a room, or type your friend's code.</span>
 </div>
 <main>
- <section><div id="status" aria-live="polite"></div><canvas id="board" width="800" height="760" aria-label="3D chess board"></canvas></section>
+ <section id="game"><div id="bar"><button id="menu">Menu</button><div id="status" aria-live="polite"></div><button id="full">Full screen</button></div><canvas id="board" width="800" height="760" aria-label="3D chess board"></canvas></section>
  <aside>
   <div class="box"><h2>Weapons</h2>
    <p><b>♟︎ Pawn</b> pistol, 70 HP</p>
@@ -167,7 +192,7 @@ function poly(X,pts,fill,stroke){
  X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();
  X.fillStyle=fill;X.fill();X.strokeStyle=stroke||fill;X.lineWidth=1;X.stroke();
 }
-const shade=(c,l,sp=0)=>{const b=c==="w"?[238,222,188]:[66,76,108];return`rgb(${b.map(v=>Math.min(255,v*l+sp*(c==="w"?70:150))|0)})`};
+const shade=(c,l,sp=0)=>{const b=c==="w"?[255,240,205]:[92,108,170];return`rgb(${b.map(v=>Math.min(255,v*l+sp*(c==="w"?70:150))|0)})`};
 const BASE=[[30,0],[30,8],[22,14]];
 const SHAPE={
  p:[...BASE,[11,38],[18,42],[9,46],[15,54],[15,62],[8,69],[0,71]],
@@ -212,10 +237,10 @@ function piece(X,t,col,x,y,sc=1){
 }
 function board(X,marks){
  X.clearRect(0,0,800,760);
- const bg=X.createRadialGradient(400,330,80,400,380,620);bg.addColorStop(0,"#2b3a5c");bg.addColorStop(1,"#080a12");X.fillStyle=bg;X.fillRect(0,0,800,760);
+ const bg=X.createRadialGradient(400,330,80,400,380,620);bg.addColorStop(0,"#f2fbff");bg.addColorStop(1,"#9fd3ff");X.fillStyle=bg;X.fillRect(0,0,800,760);
  const Q=(x,y,w,h,z=0)=>[proj(x,y,z),proj(x+w,y,z),proj(x+w,y+h,z),proj(x,y+h,z)];
  const e=flip()?0:800,o=e?28:-28;
- poly(X,Q(-10,-2,840,860,-70),"#0006","transparent");
+ poly(X,Q(-10,-2,840,860,-70),"#0002","transparent");
  poly(X,[proj(-28,e+o,0),proj(828,e+o,0),proj(828,e+o,-52),proj(-28,e+o,-52)],"#3a2414");
  poly(X,Q(-28,-28,856,856),"#6b4526");
  poly(X,Q(-17,-17,834,834),"#4c2f19","#c9a15a");
@@ -224,7 +249,7 @@ function board(X,marks){
   const m=marks&&marks(r,c);
   if(m){poly(X,Q(c*100+6,r*100+6,88,88),m,"#fff9")}
  }
- X.fillStyle="#e8cf94";X.font="bold 13px sans-serif";X.textAlign="center";X.textBaseline="middle";
+ X.fillStyle="#fff3cf";X.font="bold 13px sans-serif";X.textAlign="center";X.textBaseline="middle";
  for(let i=0;i<8;i++){const a=proj(i*100+50,flip()?-18:818,0),b=proj(flip()?818:-18,i*100+50,0);X.fillText("abcdefgh"[i],a[0],a[1]);X.fillText(8-i,b[0],b[1])}
 }
 /* marble squares with fixed veins */
@@ -232,7 +257,7 @@ const VEINS=Array.from({length:64},(_,i)=>{let n=i*97+13;const rnd=()=>(n=(n*482
  return[0,1].map(()=>{const p=[[0,rnd()*100]];for(let k=1;k<5;k++)p.push([k*25,Math.max(3,Math.min(97,p[k-1][1]+(rnd()-.5)*38))]);return rnd()<.5?p:p.map(([a,b])=>[b,a])})});
 function squareArt(X,r,c){
  const x=c*100,y=r*100,dark=(r+c)%2,t=((r*5+c*3)%4)*3;
- polyW(X,[[x,y,0],[x+100,y,0],[x+100,y+100,0],[x,y+100,0]],dark?`rgb(${46+t},${92+t},${82+t})`:`rgb(${226-t},${218-t},${196-t})`);
+ polyW(X,[[x,y,0],[x+100,y,0],[x+100,y+100,0],[x,y+100,0]],dark?`rgb(${72+t},${158+t},${128+t})`:`rgb(${255-t},${246-t},${220-t})`);
  if(!FAST)for(const v of VEINS[r*8+c])for(let k=0;k<v.length-1;k++)line3(X,[x+v[k][0],y+v[k][1],0],[x+v[k+1][0],y+v[k+1][1],0],dark?"rgba(190,235,220,.16)":"rgba(130,105,80,.2)",1.6);
 }
 function at(x,y,z){return proj(x,y,z)}
@@ -347,7 +372,14 @@ const cv=$("arena"),X=cv.getContext("2d"),held=new Set();
 let FAST=matchMedia("(pointer:coarse)").matches;
 try{const v=localStorage.getItem("gfx");if(v)FAST=v==="fast"}catch(e){}
 function sharpen(){const k=FAST?1:Math.min(2,Math.max(1,devicePixelRatio||1));
- for(const c of[cv,$("board")]){c.width=800*k;c.height=760*k;c.getContext("2d").setTransform(k,0,0,k,0,0)}}
+ const b=$("board");b.width=800*k;b.height=760*k;b.getContext("2d").setTransform(k,0,0,k,0,0);fit()}
+var VW=800,VH=760; /* size of the duel picture, matched to the screen shape */
+function fit(){
+ const k=FAST?1:Math.min(2,Math.max(1,devicePixelRatio||1));
+ VH=innerWidth>innerHeight?500:760;VW=Math.round(VH*innerWidth/Math.max(1,innerHeight));
+ cv.width=VW*k;cv.height=VH*k;cv.getContext("2d").setTransform(k,0,0,k,0,0);
+}
+addEventListener("resize",()=>{fit();if(duel&&duel.f.length>1)draw()})
 $("gfx").value=FAST?"fast":"high";sharpen();
 $("gfx").onchange=()=>{FAST=$("gfx").value==="fast";try{localStorage.setItem("gfx",$("gfx").value)}catch(e){}sharpen();if(B)render()};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -370,9 +402,9 @@ function startDuel(m,att,def){
 }
 function showDuel(){
  const{att,def}=duel,cpu=duel.cpu;
- held.clear();$("duel").hidden=false;
+ held.clear();fit();$("duel").hidden=false;
  $("vs").textContent=`${sideName(att.c)} ${NAME[att.t]} (${W[att.t].wpn}) attacks ${sideName(def.c)} ${NAME[def.t]} (${W[def.t].wpn})`;
- $("help").textContent=online()||cpu?(matchMedia("(pointer:coarse)").matches?"Joystick moves. Swipe the view, or slide on HIT, to aim in any direction.":"W S move, A D step sideways, arrows or drag the view to aim, Space attacks, Shift special."):"White (top view): W S move, A D turn, R V aim up and down, F attack, G special. Black (bottom view): arrows move and turn, I M aim up and down, K attack, L special.";
+ $("help").textContent=online()||cpu?(matchMedia("(pointer:coarse)").matches?"Joystick moves. Swipe the view, or slide on HIT, to aim in any direction.":"W S move, A D step sideways, arrows or drag the view to aim, Space attacks, Shift special."):"White (left view): W S move, A D turn, R V aim up and down, F attack, G special. Black (right view): arrows move and turn, I M aim up and down, K attack, L special.";
  buildPads(online()?[me]:cpu?[0]:[0,1]);document.activeElement.blur();
 }
 function run(d){
@@ -395,10 +427,10 @@ function buildPads(sides){
   base.onpointerdown=e=>{e.preventDefault();id=e.pointerId;base.setPointerCapture(id);moveTo(e)};
   base.onpointermove=e=>{if(e.pointerId===id)moveTo(e)};
   base.onpointerup=base.onpointercancel=base.onlostpointercapture=e=>{if(e.pointerId===id){id=null;set(0,0)}};
-  p.querySelectorAll("button").forEach(b=>{const key=i+b.dataset.k;let px=0,py=0;
-   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);px=e.clientX;py=e.clientY;held.add(key)};
-   b.onpointermove=e=>{if(key.endsWith("f")&&held.has(key)){look[i]+=(e.clientX-px)*.012*sens[i];lookY[i]-=(e.clientY-py)*.005*sens[i];px=e.clientX;py=e.clientY}}; /* slide on HIT to aim while firing */
-   b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(key);b.oncontextmenu=e=>e.preventDefault()});
+  p.querySelectorAll("button").forEach(b=>{const key=i+b.dataset.k;let px=0,py=0,ox=0,oy=0;const home=()=>{held.delete(key);b.style.transform=""};
+   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);px=e.clientX;py=e.clientY;ox=px;oy=py;held.add(key)};
+   b.onpointermove=e=>{if(key.endsWith("f")&&held.has(key)){look[i]+=(e.clientX-px)*.012*sens[i];lookY[i]-=(e.clientY-py)*.005*sens[i];px=e.clientX;py=e.clientY;let dx=px-ox,dy=py-oy;const l=Math.hypot(dx,dy),m=Math.min(1,60/(l||1));b.style.transform=`translate(${dx*m}px,${dy*m}px)`}}; /* slide on HIT to aim while firing */
+   b.onpointerup=b.onpointercancel=b.onlostpointercapture=home;b.oncontextmenu=e=>e.preventDefault()});
   $("pads").appendChild(p)});
  $("sens").innerHTML="";
  sides.forEach(i=>{const l=document.createElement("label");
@@ -427,7 +459,7 @@ const look=[0,0],lookY=[0,0],sens=[1,1];
 const TALL={p:72,r:80,b:102,n:90,q:115,k:130};
 const sticks=[0,1].map(()=>({x:0,y:0,t:0}));
 try{for(const i of[0,1]){const v=+localStorage.getItem("sens"+i);if(v>=.3&&v<=3)sens[i]=v}}catch(e){}
-function aim(f){const e=duel.f.find(o=>o!==f),off=wrap(Math.atan2(e.y-f.y,e.x-f.x)-f.a);return Math.abs(off)<.13?f.a+off:f.a} /* small aim assist */
+function aim(f){const e=duel.f.find(o=>o!==f),off=wrap(Math.atan2(e.y-f.y,e.x-f.x)-f.a);return Math.abs(off)<.05?f.a+off:f.a} /* small aim assist */
 function fire(f,e){
  const s=f.s;f.cd=s.cd;
  if(s.melee){f.swing=.2;const d=Math.hypot(e.x-f.x,e.y-f.y);for(const o of duel.obs){const q=Math.hypot(o.x-f.x,o.y-f.y),turnTo=Math.atan2(o.y-f.y,o.x-f.x)-f.a;if(q<s.melee+10&&Math.cos(turnTo)>.4)smash(o,s.dmg)}
@@ -436,13 +468,14 @@ function fire(f,e){
  shoot(f);
  if(f.piece.t==="q"){f.heat+=.07;if(f.heat>=1)f.hot=true}
 }
+const eye=f=>108+(f.z||0)*.25; /* height of the view */
 function shoot(f){
  const s=f.s,a=aim(f)+(Math.random()-.5)*(s.spread||0);
  /* height: head for whatever the crosshair is on; a computer shooter aims at the body */
  const e=duel.f.find(o=>o!==f),D=Math.max(40,Math.hypot(e.x-f.x,e.y-f.y)),cpu=duel.cpu&&f===duel.f[1];
- let aimZ=cpu?40:108+f.p*D;if(aimZ>-30&&aimZ<TALL[e.piece.t]+35)aimZ=clamp(aimZ,20,TALL[e.piece.t]-15);
- duel.shots.push({o:f,x:f.x+Math.cos(a)*24,y:f.y+Math.sin(a)*24,vx:Math.cos(a)*s.v,vy:Math.sin(a)*s.v,z:60,vz:(aimZ-60)/D*s.v,dmg:s.dmg,blast:s.blast,kind:f.piece.t});
- burst(f.x+Math.cos(a)*30,f.y+Math.sin(a)*30,"#ffc233",2);
+ const aimZ=40;
+ duel.shots.push({o:f,x:f.x+Math.cos(a)*24,y:f.y+Math.sin(a)*24,vx:Math.cos(a)*s.v,vy:Math.sin(a)*s.v,z:cpu?60:eye(f)+f.p*24,vz:cpu?(aimZ-60)/D*s.v:f.p*s.v,dmg:s.dmg,blast:s.blast,kind:f.piece.t});
+ if(cpu)burst(f.x+Math.cos(a)*30,f.y+Math.sin(a)*30,"#ffc233",2);
 }
 function special(f,e){
  if(f.piece.t==="k"){f.sk=4.5;
@@ -577,16 +610,17 @@ function viewmodel(X,f,V){ /* your own weapon and hands, drawn over the view */
 function view(X,i,V){
  const d=duel,me_=d.f[i],en=d.f[1-i];if(!me_)return;
  X.save();X.beginPath();X.rect(V.x,V.y,V.w,V.h);X.clip();
- CAM={x:me_.x,y:me_.y,h:108+(me_.z||0)*.8,c:Math.cos(me_.a),s:Math.sin(me_.a),F:V.w*.62,cx:V.x+V.w/2,hz:0};CAM.hz=V.y+V.h*.4+me_.p*CAM.F;
+ CAM={x:me_.x,y:me_.y,h:eye(me_),c:Math.cos(me_.a),s:Math.sin(me_.a),F:Math.min(V.w*.62,V.h*.9),cx:V.x+V.w/2,hz:0};CAM.hz=V.y+V.h*.4+me_.p*CAM.F;
  if(d.flash&&performance.now()-d.flash[i]<160)X.translate((Math.random()-.5)*14,(Math.random()-.5)*14);
- const sky=X.createLinearGradient(0,V.y,0,CAM.hz);sky.addColorStop(0,"#070a1c");sky.addColorStop(.65,"#2a2a5e");sky.addColorStop(1,"#d9714a");
- X.fillStyle=sky;X.fillRect(V.x-10,V.y-10,V.w+20,CAM.hz-V.y+10);X.fillStyle="#140d12";X.fillRect(V.x-10,CAM.hz,V.w+20,V.y+V.h-CAM.hz+10);
- X.fillStyle="#fff";for(let n=0;n<(FAST?0:60);n++){const sx=((n*137.5-me_.a*V.w*.62)%1300+1300)%1300-200,sy=V.y+(n*53%97)/97*(CAM.hz-V.y)*.6;X.globalAlpha=.25+n%4*.18;X.fillRect(V.x+sx,sy,2,2)}X.globalAlpha=1;
+ const sky=X.createLinearGradient(0,V.y,0,CAM.hz);sky.addColorStop(0,"#3fa9ff");sky.addColorStop(.65,"#8fd0ff");sky.addColorStop(1,"#e8f8ff");
+ X.fillStyle=sky;X.fillRect(V.x-10,V.y-10,V.w+20,CAM.hz-V.y+10);X.fillStyle="#7fc96b";X.fillRect(V.x-10,CAM.hz,V.w+20,V.y+V.h-CAM.hz+10);
+ X.fillStyle="#ffffffdd";for(let n=0;n<5;n++){const cw=V.w*1.6,sx=((n*cw/5-me_.a*V.w*.62)%cw+cw)%cw-V.w*.3,sy=CAM.hz-V.h*(.16+n%3*.07);
+  X.beginPath();for(const[ox,oy,r]of[[0,0,20],[24,-10,26],[52,0,18]]){X.moveTo(V.x+sx+ox+r,sy+oy);X.arc(V.x+sx+ox,sy+oy,r,0,7)}X.fill()}
  for(let r=0;r<8;r++)for(let c=0;c<8;c++)squareArt(X,r,c);
- const fog=X.createLinearGradient(0,CAM.hz,0,CAM.hz+V.h*.22);fog.addColorStop(0,"rgba(60,30,45,.75)");fog.addColorStop(1,"rgba(60,30,45,0)");X.fillStyle=fog;X.fillRect(V.x-10,CAM.hz,V.w+20,V.h*.22);
+ const fog=X.createLinearGradient(0,CAM.hz,0,CAM.hz+V.h*.22);fog.addColorStop(0,"rgba(232,248,255,.7)");fog.addColorStop(1,"rgba(232,248,255,0)");X.fillStyle=fog;X.fillRect(V.x-10,CAM.hz,V.w+20,V.h*.22);
  for(const o of d.obs)if(o.hp>0)shadow(X,o.x,o.y);
  shadow(X,en.x,en.y,en.z||0);
- for(const[a,b]of[[[0,0],[800,0]],[[800,0],[800,800]],[[800,800],[0,800]],[[0,800],[0,0]]])polyW(X,[[...a,0],[...b,0],[...b,60],[...a,60]],"#4c2f19e6","#c9a15a");
+ for(const[a,b]of[[[0,0],[800,0]],[[800,0],[800,800]],[[800,800],[0,800]],[[0,800],[0,0]]])polyW(X,[[...a,0],[...b,0],[...b,60],[...a,60]],"#c98a4be6","#ffe2a0");
  const things=[],add=(x,y,draw)=>{const q=toCam(x,y,0),z=q[2];if(z>-60&&Math.abs(q[0])<Math.max(0,z)*.9+90)things.push({d:Math.hypot(x-CAM.x,y-CAM.y),draw})};
  const body=(t,col,x,y)=>{const l=[];worldFaces(l,t,col,x,y);l.sort((a,b)=>b.d-a.d).forEach(q=>polyW(X,q.pts,q.fill));extras(X,t,col,x,y)};
  for(const o of d.obs)if(o.hp>0)add(o.x,o.y,()=>body(o.t,o.col,o.x,o.y));
@@ -595,7 +629,7 @@ function view(X,i,V){
   const front=(CAM.x-en.x)*Math.cos(en.a)+(CAM.y-en.y)*Math.sin(en.a)>0;
   LIFT=en.z||0;if(!front)weapon(X,en);body(en.piece.t,en.side,en.x,en.y);if(front)weapon(X,en);LIFT=0;
   const p=toCam(en.x,en.y,148);if(p[2]>NEAR){const q=toScr(p);X.fillStyle="#000b";X.fillRect(q[0]-32,q[1],64,9);X.fillStyle="#ff5d5d";X.fillRect(q[0]-31,q[1]+1,62*Math.max(0,en.hp/en.max),7)}});
- for(const q of d.shots)add(q.x,q.y,()=>{const c=q.kind==="r"?"#ff9d2e":q.kind==="b"?"#7ee0ff":"#ffd34d",w=q.kind==="r"?14:q.kind==="b"?6:5,A=[q.x,q.y,q.z],Z=[q.x-q.vx*.035,q.y-q.vy*.035,q.z-q.vz*.035];
+ for(const q of d.shots)add(q.x,q.y,()=>{const c=q.kind==="r"?"#ff9d2e":q.kind==="b"?"#7ee0ff":"#ffd34d",w=(q.kind==="r"?14:q.kind==="b"?6:5)*clamp(toCam(q.x,q.y,q.z)[2]/160,.15,1),A=[q.x,q.y,q.z],Z=[q.x-q.vx*.035,q.y-q.vy*.035,q.z-q.vz*.035];
   X.globalAlpha=.3;line3(X,A,Z,c,w*3);X.globalAlpha=1;line3(X,A,Z,c,w);line3(X,A,[q.x-q.vx*.012,q.y-q.vy*.012,q.z-q.vz*.012],"#fff",w*.5)});
  for(const p of d.fx)if(!p.ring)add(p.x,p.y,()=>line3(X,[p.x,p.y,p.z],[p.x,p.y,p.z+6],p.col,6));
  things.sort((a,b)=>b.d-a.d).forEach(t=>t.draw());
@@ -603,13 +637,13 @@ function view(X,i,V){
  if(me_.piece.t==="k"&&me_.sk>3.9||en.piece.t==="k"&&en.sk>3.9)line3(X,[en.x,en.y,50],[me_.x+CAM.c*40,me_.y+CAM.s*40,40],"#b98bff",5);
  CAM=null;
  viewmodel(X,me_,{...V,h:V.h+(me_.z||0)*.7});
- if(!FAST){const vg=X.createRadialGradient(V.x+V.w/2,V.y+V.h/2,V.h*.35,V.x+V.w/2,V.y+V.h/2,V.w*.75);vg.addColorStop(0,"#0000");vg.addColorStop(1,"#000a");X.fillStyle=vg;X.fillRect(V.x-10,V.y-10,V.w+20,V.h+20)}
+ if(false){const vg=X.createRadialGradient(V.x+V.w/2,V.y+V.h/2,V.h*.35,V.x+V.w/2,V.y+V.h/2,V.w*.75);vg.addColorStop(0,"#0000");vg.addColorStop(1,"#000a");X.fillStyle=vg;X.fillRect(V.x-10,V.y-10,V.w+20,V.h+20)}
  const cx=V.x+V.w/2,cy=V.y+V.h*.4;X.strokeStyle="#fff";X.lineWidth=2;X.beginPath();X.moveTo(cx-10,cy);X.lineTo(cx-3,cy);X.moveTo(cx+3,cy);X.lineTo(cx+10,cy);X.moveTo(cx,cy-10);X.lineTo(cx,cy-3);X.moveTo(cx,cy+3);X.lineTo(cx,cy+10);X.stroke();
  /* arrow toward an enemy that is out of sight */
  const off=wrap(Math.atan2(en.y-me_.y,en.x-me_.x)-me_.a);
  if(Math.abs(off)>.65){X.fillStyle="#ff5d5d";X.font="bold 46px sans-serif";X.textAlign="center";X.textBaseline="middle";X.fillText(off>0?"▶":"◀",off>0?V.x+V.w-26:V.x+26,cy)}
  /* radar: forward is up */
- const m=58,mx=V.x+V.w-m-8,my=V.y+V.h-m-8,C=Math.cos(me_.a),S=Math.sin(me_.a);
+ const m=52,mx=V.x+V.w-m-8,my=V.y+m+70,C=Math.cos(me_.a),S=Math.sin(me_.a);
  X.fillStyle="#000a";X.beginPath();X.arc(mx,my,m,0,7);X.fill();X.save();X.beginPath();X.arc(mx,my,m,0,7);X.clip();
  const dot=(x,y,c,r)=>{const dx=x-me_.x,dy=y-me_.y;X.fillStyle=c;X.beginPath();X.arc(mx+(-dx*S+dy*C)*.13,my-(dx*C+dy*S)*.13,r,0,7);X.fill()};
  for(const o of d.obs)if(o.hp>0)dot(o.x,o.y,o.col==="w"?"#b9ad92":"#5c6782",3.5);
@@ -622,27 +656,27 @@ function view(X,i,V){
 function draw(){
  const d=duel,split=!d.cpu&&!online();if(d.f.length<2)return;
  d.flash=d.flash||[0,0];
- X.clearRect(0,0,800,760);
- if(split){view(X,0,{x:0,y:0,w:800,h:378});view(X,1,{x:0,y:382,w:800,h:378});X.fillStyle="#ffc233";X.fillRect(0,378,800,4)}
- else view(X,online()?me:0,{x:0,y:0,w:800,h:760});
+ X.clearRect(0,0,VW,VH);
+ if(split){const h=VW/2-2;view(X,0,{x:0,y:0,w:h,h:VH});view(X,1,{x:VW-h,y:0,w:h,h:VH});X.fillStyle="#ffc233";X.fillRect(VW/2-2,0,4,VH)}
+ else view(X,online()?me:0,{x:0,y:0,w:VW,h:VH});
  d.prev=d.f.map(f=>f.hp);
  d.f.forEach((f,i)=>{
-  const x=i?490:10,pc=Math.max(0,f.hp/f.max);
-  X.fillStyle="#000a";X.fillRect(x,10,300,24);X.fillStyle=pc>.35?"#2f9e55":"#d23f3f";X.fillRect(x+2,12,296*pc,20);
+  const bw=Math.min(300,VW*.45),x=i?VW-bw-10:10,pc=Math.max(0,f.hp/f.max);
+  X.fillStyle="#000a";X.fillRect(x,10,bw,24);X.fillStyle=pc>.35?"#2f9e55":"#d23f3f";X.fillRect(x+2,12,(bw-4)*pc,20);
   X.fillStyle="#fff";X.font="bold 14px sans-serif";X.textAlign=i?"right":"left";X.textBaseline="middle";
-  X.fillText(`${sideName(f.side)} ${NAME[f.piece.t]}  ${Math.ceil(Math.max(0,f.hp))} HP`,i?x+292:x+8,22);
-  X.fillText(f.hot?"OVERHEATED":f.sk>0?"special recharging":"special ready",i?x+300:x,46);
-  if(f.piece.t==="q"){X.fillStyle="#ff9d2e";X.fillRect(i?x+200:x,56,100*Math.min(1,f.heat),5)}});
+  X.fillText(`${sideName(f.side)} ${NAME[f.piece.t]}  ${Math.ceil(Math.max(0,f.hp))} HP`,i?x+bw-8:x+8,22);
+  X.fillStyle="#0b2440";X.fillText(f.hot?"OVERHEATED":f.sk>0?"special recharging":"special ready",i?x+bw:x,46);
+  if(f.piece.t==="q"){X.fillStyle="#ff9d2e";X.fillRect(i?x+bw-100:x,56,100*Math.min(1,f.heat),5)}});
  X.textAlign="center";X.textBaseline="middle";X.font='bold 44px "Chakra Petch",sans-serif';
  const big=d.winner?`${sideName(d.winner.c).toUpperCase()} ${NAME[d.winner.t].toUpperCase()} WINS`:d.t<0?(d.t<-.6?String(Math.ceil((-d.t-.6)/.7)):"FIGHT!"):"";
- if(big){X.lineWidth=7;X.strokeStyle="#000";X.strokeText(big,400,130);X.fillStyle="#ffc233";X.fillText(big,400,130)}
- if(d.t>45&&!d.winner){X.font="bold 20px sans-serif";X.fillStyle="#ffc233";X.fillText("SUDDEN DEATH: both losing HP",400,90)}
+ if(big){X.lineWidth=7;X.strokeStyle="#000";X.strokeText(big,VW/2,130,VW-20);X.fillStyle="#ffc233";X.fillText(big,VW/2,130,VW-20)}
+ if(d.t>45&&!d.winner){X.font="bold 20px sans-serif";X.fillStyle="#ffc233";X.fillText("SUDDEN DEATH: both losing HP",VW/2,90,VW-20)}
 }
 /* drag on the view to look around */
 const drags=new Map();
 cv.style.cursor="grab";
-cv.onpointerdown=e=>{if(!duel)return;const R=cv.getBoundingClientRect();const i=online()?me:duel.cpu?0:(e.clientY-R.top>R.height/2?1:0);drags.set(e.pointerId,{i,x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{const g=drags.get(e.pointerId);if(!g||!duel)return;look[g.i]+=(e.clientX-g.x)/cv.getBoundingClientRect().width*4*sens[g.i];lookY[g.i]-=(e.clientY-g.y)/cv.getBoundingClientRect().width*1.6*sens[g.i];g.x=e.clientX;g.y=e.clientY};
+cv.onpointerdown=e=>{if(!duel)return;const R=cv.getBoundingClientRect();const i=online()?me:duel.cpu?0:(e.clientX-R.left>R.width/2?1:0);drags.set(e.pointerId,{i,x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{const g=drags.get(e.pointerId);if(!g||!duel)return;look[g.i]+=(e.clientX-g.x)/100*sens[g.i];lookY[g.i]-=(e.clientY-g.y)/250*sens[g.i];g.x=e.clientX;g.y=e.clientY};
 cv.onpointerup=cv.onpointercancel=e=>drags.delete(e.pointerId);
 /* ---------- online: the White (host) device runs the game, Black sends moves and buttons ---------- */
 function showLog(){$("log").innerHTML="";(logLines.length?logLines:["No duels yet."]).forEach(t=>{const p=document.createElement("p");p.textContent=t;$("log").appendChild(p)})}
@@ -669,7 +703,7 @@ function receive(m){
 const say=t=>$("room").textContent=t;
 function drop(){const p=peer;peer=null;conn=null;me=0;$("copy").hidden=true;if(p)p.destroy()}
 function wire(c){
- c.on("open",()=>{conn=c;say(me?"Connected. You are Black.":"Friend joined. You are White.");if(me===0)newGame();else render()});
+ c.on("open",()=>{conn=c;say(me?"Connected. You are Black.":"Friend joined. You are White.");if(me===0)newGame();else render();enter()});
  c.on("data",d=>{if(c===conn)receive(d)});
  c.on("close",()=>{if(c!==conn)return;drop();duel=null;$("duel").hidden=true;say("Your friend disconnected. Create or join a room again.");render()});
 }
@@ -682,6 +716,7 @@ function start(){
  drop();duel=null;$("duel").hidden=true;return true;
 }
 $("create").onclick=()=>{
+ goFull();
  if(!start())return;
  const code=Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");
  say("Creating room…");peer=new Peer("claude-bchess-"+code);me=0;newGame();
@@ -690,6 +725,7 @@ $("create").onclick=()=>{
  peer.on("error",fail);
 };
 $("join").onclick=()=>{
+ goFull();
  const code=$("code").value.trim().toUpperCase();
  if(code.length!==5){say("Type the 5-character code first.");return}
  if(!start())return;
@@ -699,6 +735,15 @@ $("join").onclick=()=>{
 };
 $("copy").onclick=()=>navigator.clipboard.writeText(inviteUrl).then(()=>say("Link copied. Send it to your friend and keep this page open."),()=>say(inviteUrl));
 function setMode(){drop();const on=online();$("online").hidden=!on;$("diff").hidden=$("mode").value!=="cpu";say("Create a room, or type your friend's code.");newGame()}
+function goFull(){const el=document.documentElement;
+ const lock=()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
+ if(document.fullscreenElement)lock();else if(el.requestFullscreen)el.requestFullscreen().then(lock).catch(()=>{})}
+function enter(){document.body.classList.add("playing");scrollTo(0,0);render()}
+$("play").onclick=()=>{
+ if(online()&&!conn){say("Create a room or join one first. The game opens when you're connected.");$("room").scrollIntoView({block:"center"});return}
+ goFull();enter()};
+$("full").onclick=goFull;
+$("menu").onclick=()=>{document.body.classList.remove("playing");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 $("new").onclick=newGame;$("mode").onchange=setMode;
 newGame();
 const invite=new URLSearchParams(location.search).get("room");
