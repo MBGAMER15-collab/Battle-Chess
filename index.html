@@ -55,8 +55,10 @@ aside{display:flex;flex-direction:column;gap:12px}
   <select id="diff" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select>
   <select id="gfx" aria-label="Graphics"><option value="fast">Fast graphics</option><option value="high">High graphics</option></select>
   <button id="new">New game</button>
+  <button id="install" style="background:#ffc233;color:#141a24;font-weight:700">Install game</button>
  </div>
 </header>
+<p id="installhelp" hidden style="color:var(--gold)"></p>
 <div id="online" hidden>
  <button id="create">Create room</button>
  <input id="code" maxlength="5" placeholder="CODE" aria-label="Room code" autocomplete="off">
@@ -702,6 +704,17 @@ newGame();
 const invite=new URLSearchParams(location.search).get("room");
 if(invite){$("mode").value="online";setMode();$("code").value=invite;$("join").click()}
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script>
+(()=>{const btn=document.getElementById("install"),help=document.getElementById("installhelp");let ask=null;
+ const say=t=>{help.textContent=t;help.hidden=false};
+ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){btn.hidden=true;return}
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
+ addEventListener("appinstalled",()=>{btn.hidden=true;say("Installed. Find Battle Chess on your home screen.")});
+ btn.onclick=async()=>{
+  if(ask){ask.prompt();await ask.userChoice;ask=null;return}
+  say(/iphone|ipad/i.test(navigator.userAgent)?"On iPhone: open this page in Safari, tap Share, then Add to Home Screen.":"Open the browser menu (three dots), then tap Add to Home screen or Install app. If it is already installed, look on your home screen.")};
+})();
 </script>
 </body>
 </html>
